@@ -1,7 +1,7 @@
 """Quatro extratos fictícios para desenvolvimento. Nenhum dado de avaliação."""
 from contextlib import closing
 
-from .analise import abrir_banco, analisar
+from .analise import Parecer, abrir_banco, analisar
 
 MENSAGEM = ("Comprei uma vez na Livraria Aurora e apareceram duas cobranças "
             "de R$ 89,90. O que aconteceu?")
@@ -32,6 +32,13 @@ def reais(centavos):
     return f"R$ {parte_inteira},{resto:02d}"
 
 
+def formatar_evidencias(parecer: Parecer) -> str:
+    return ", ".join(
+        f"débito {e.id}" if e.tipo == "debito" else f"estorno {e.id} de {e.debito_id}"
+        for e in parecer.evidencias_tipadas
+    )
+
+
 def main():
     print("FOI EM DOBRO? • Demonstração SQL com dados sintéticos")
     print(MENSAGEM)
@@ -40,5 +47,5 @@ def main():
             preencher(db, caso)
             parecer = analisar(db, **RECORTE)
         print(f"\n{caso} | Débito líquido {reais(parecer.liquido_centavos)}"
-              f" | Evidências {', '.join(parecer.evidencias)}")
+              f" | Evidências {formatar_evidencias(parecer)}")
         print(parecer.nota)
